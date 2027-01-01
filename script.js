@@ -1,270 +1,74 @@
-/* ========================================
-   Modern Portfolio JavaScript
-   Author: Kundan Kumar
-   ======================================== */
+// Mobile menu
+const toggle = document.getElementById('menu-toggle');
+const menu = document.getElementById('nav-menu');
 
-// ========================================
-// Smooth Scrolling for Navigation Links
-// ========================================
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function (e) {
-        e.preventDefault();
-        const target = document.querySelector(this.getAttribute('href'));
-        if (target) {
-            target.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start'
-            });
-            // Close mobile menu if open
-            const navMenu = document.getElementById('nav-menu');
-            const hamburger = document.getElementById('hamburger');
-            if (navMenu && hamburger) {
-                navMenu.classList.remove('active');
-                hamburger.classList.remove('active');
-            }
-        }
-    });
-});
-
-// ========================================
-// Mobile Navigation Toggle
-// ========================================
-const hamburger = document.getElementById('hamburger');
-const navMenu = document.getElementById('nav-menu');
-
-if (hamburger && navMenu) {
-    hamburger.addEventListener('click', () => {
-        hamburger.classList.toggle('active');
-        navMenu.classList.toggle('active');
-    });
+function setMenu(open) {
+    menu.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
 }
 
-// Close mobile menu when clicking outside
+toggle.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+menu.addEventListener('click', (e) => {
+    if (e.target.closest('a')) setMenu(false);
+});
 document.addEventListener('click', (e) => {
-    if (navMenu && hamburger) {
-        if (!e.target.closest('.nav-wrapper')) {
-            navMenu.classList.remove('active');
-            hamburger.classList.remove('active');
-        }
-    }
+    if (!e.target.closest('.site-header')) setMenu(false);
 });
-
-// ========================================
-// Navbar Scroll Effect
-// ========================================
-const navbar = document.getElementById('navbar');
-let lastScroll = 0;
-
-window.addEventListener('scroll', () => {
-    const currentScroll = window.pageYOffset;
-    
-    if (currentScroll > 100) {
-        navbar.classList.add('scrolled');
-    } else {
-        navbar.classList.remove('scrolled');
-    }
-    
-    lastScroll = currentScroll;
-});
-
-// ========================================
-// Active Navigation Link on Scroll
-// ========================================
-const sections = document.querySelectorAll('section[id]');
-const navLinks = document.querySelectorAll('.nav-link');
-
-function highlightNavigation() {
-    const scrollY = window.pageYOffset;
-    
-    sections.forEach(section => {
-        const sectionHeight = section.offsetHeight;
-        const sectionTop = section.offsetTop - 100;
-        const sectionId = section.getAttribute('id');
-        
-        if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
-            navLinks.forEach(link => {
-                link.classList.remove('active');
-                if (link.getAttribute('href') === `#${sectionId}`) {
-                    link.classList.add('active');
-                }
-            });
-        }
-    });
-}
-
-window.addEventListener('scroll', highlightNavigation);
-
-// ========================================
-// Back to Top Button
-// ========================================
-const backToTopButton = document.getElementById('backToTop');
-
-if (backToTopButton) {
-    window.addEventListener('scroll', () => {
-        if (window.pageYOffset > 300) {
-            backToTopButton.classList.add('show');
-        } else {
-            backToTopButton.classList.remove('show');
-        }
-    });
-    
-    backToTopButton.addEventListener('click', () => {
-        window.scrollTo({
-            top: 0,
-            behavior: 'smooth'
-        });
-    });
-}
-
-// ========================================
-// Intersection Observer for Fade-In Animations
-// ========================================
-const observerOptions = {
-    root: null,
-    rootMargin: '0px',
-    threshold: 0.1
-};
-
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-            observer.unobserve(entry.target);
-        }
-    });
-}, observerOptions);
-
-// Add fade-in class to elements and observe them
-const fadeElements = document.querySelectorAll('.project-card, .achievement-card, .skill-category, .timeline-item, .stat-item');
-fadeElements.forEach(el => {
-    el.classList.add('fade-in');
-    observer.observe(el);
-});
-
-// ========================================
-// Typing Effect for Hero Subtitle (Optional Enhancement)
-// ========================================
-const heroSubtitle = document.querySelector('.hero-subtitle');
-if (heroSubtitle) {
-    const text = heroSubtitle.textContent;
-    heroSubtitle.textContent = '';
-    let charIndex = 0;
-    
-    function typeWriter() {
-        if (charIndex < text.length) {
-            heroSubtitle.textContent += text.charAt(charIndex);
-            charIndex++;
-            setTimeout(typeWriter, 50);
-        }
-    }
-    
-    // Start typing effect after a short delay
-    setTimeout(() => {
-        typeWriter();
-    }, 500);
-}
-
-// ========================================
-// Dynamic Year in Footer
-// ========================================
-const updateFooterYear = () => {
-    const yearElements = document.querySelectorAll('.footer-bottom p');
-    const currentYear = new Date().getFullYear();
-    yearElements.forEach(el => {
-        if (el.textContent.includes('2025')) {
-            el.textContent = el.textContent.replace('2025', currentYear);
-        }
-    });
-};
-
-updateFooterYear();
-
-// ========================================
-// Project Card Tilt Effect (Optional Enhancement)
-// ========================================
-const projectCards = document.querySelectorAll('.project-card');
-
-projectCards.forEach(card => {
-    card.addEventListener('mousemove', (e) => {
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        
-        const centerX = rect.width / 2;
-        const centerY = rect.height / 2;
-        
-        const rotateX = (y - centerY) / 20;
-        const rotateY = (centerX - x) / 20;
-        
-        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-10px)`;
-    });
-    
-    card.addEventListener('mouseleave', () => {
-        card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0)';
-    });
-});
-
-// ========================================
-// Preloader (Optional - Uncomment if you add a preloader)
-// ========================================
-/*
-window.addEventListener('load', () => {
-    const preloader = document.querySelector('.preloader');
-    if (preloader) {
-        setTimeout(() => {
-            preloader.style.opacity = '0';
-            setTimeout(() => {
-                preloader.style.display = 'none';
-            }, 300);
-        }, 500);
-    }
-});
-*/
-
-// ========================================
-// Performance Optimization: Debounce Scroll Events
-// ========================================
-function debounce(func, wait = 10, immediate = true) {
-    let timeout;
-    return function() {
-        const context = this, args = arguments;
-        const later = function() {
-            timeout = null;
-            if (!immediate) func.apply(context, args);
-        };
-        const callNow = immediate && !timeout;
-        clearTimeout(timeout);
-        timeout = setTimeout(later, wait);
-        if (callNow) func.apply(context, args);
-    };
-}
-
-// Apply debounce to scroll-heavy functions
-window.addEventListener('scroll', debounce(highlightNavigation));
-
-// ========================================
-// Accessibility: Keyboard Navigation Support
-// ========================================
 document.addEventListener('keydown', (e) => {
-    // ESC key closes mobile menu
-    if (e.key === 'Escape' && navMenu && hamburger) {
-        navMenu.classList.remove('active');
-        hamburger.classList.remove('active');
+    if (e.key === 'Escape' && menu.classList.contains('open')) {
+        setMenu(false);
+        toggle.focus();
     }
 });
 
-// ========================================
-// Console Message (Optional Easter Egg)
-// ========================================
-console.log('%c👋 Hello, Developer!', 'color: #6366f1; font-size: 20px; font-weight: bold;');
-console.log('%cLike what you see? Let\'s connect!', 'color: #10b981; font-size: 14px;');
-console.log('%c💼 LinkedIn: https://www.linkedin.com/in/itskundankumar/', 'color: #cbd5e1; font-size: 12px;');
-console.log('%c💻 GitHub: https://github.com/itskundan-01', 'color: #cbd5e1; font-size: 12px;');
+// Highlight that slides between navigation links
+const pill = menu.querySelector('.nav-pill');
+let hovered = null;
 
-// ========================================
-// Initialize All Functions on DOM Load
-// ========================================
-document.addEventListener('DOMContentLoaded', () => {
-    console.log('✅ Portfolio loaded successfully!');
-    highlightNavigation();
+function placePill() {
+    const link = hovered || menu.querySelector('a[aria-current]');
+    if (!link) {
+        pill.style.opacity = '0';
+        return;
+    }
+    // When it was hidden, appear in place instead of sliding in from the left
+    const wasHidden = pill.style.opacity !== '1';
+    if (wasHidden) pill.style.transition = 'opacity .25s';
+    pill.style.width = `${link.offsetWidth}px`;
+    pill.style.transform = `translateX(${link.offsetLeft}px)`;
+    if (wasHidden) {
+        pill.getBoundingClientRect();
+        pill.style.transition = '';
+    }
+    pill.style.opacity = '1';
+}
+
+function hover(link) {
+    hovered = link;
+    placePill();
+}
+
+menu.querySelectorAll('a').forEach((a) => {
+    a.addEventListener('pointerenter', () => hover(a));
+    a.addEventListener('focus', () => { if (a.matches(':focus-visible')) hover(a); });
+    a.addEventListener('blur', () => hover(null));
 });
+menu.addEventListener('pointerleave', () => hover(null));
+window.addEventListener('resize', placePill);
+document.fonts.ready.then(placePill);
+
+// Mark the section currently in view in the navigation
+const links = new Map(
+    [...menu.querySelectorAll('a[href^="#"]')].map((a) => [a.getAttribute('href').slice(1), a])
+);
+const spy = new IntersectionObserver((entries) => {
+    entries.forEach(({ target, isIntersecting }) => {
+        const link = links.get(target.id);
+        if (isIntersecting) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+    });
+    placePill();
+}, { rootMargin: '-45% 0px -55% 0px' });
+links.forEach((_, id) => spy.observe(document.getElementById(id)));
+
+document.getElementById('year').textContent = new Date().getFullYear();
